@@ -1182,46 +1182,46 @@
     <script>
         /**
          * =====================================================================
-         * 1. CONFIGURACIÓN PARA GITHUB (CARPETAS DEL REPOSITORIO)
+         * 1. CONFIGURACIÓN PARA GITHUB (MISMA CARPETA DEL HTML Y snowman.mp3)
          * =====================================================================
-         * Guarda automáticamente el registro en la ruta/carpeta configurada en
-         * tu repositorio de GitHub (por ejemplo: 'registros/kuki/registro_kuki.txt').
+         * Edita y guarda el registro en un archivo dentro de esa misma carpeta
+         * (por ejemplo: 'registro_kuki.txt' junto a este HTML y snowman.mp3).
          */
         const GITHUB_LOG_CONFIG = {
             enabled: true,
             owner: '',
             repo: '',
             branch: 'main',
-            folders: ['registros', 'kuki'],
+            baseFolder: '', // Déjalo vacío para la misma carpeta del HTML, o pon la carpeta si está dentro de una
             fileName: 'registro_kuki.txt',
             token: ''
         };
 
-        // Almacenamiento en memoria de la sesión actual (sin guardar en ./ ni localStorage)
+        // Almacenamiento en memoria de la sesión actual
         let sessionMemoryLog = '';
 
-        function getGitHubTargetPath() {
-            const cleanFolders = (GITHUB_LOG_CONFIG.folders || [])
-                .map((f) => String(f || '').trim().replace(/^\/+|\/+$/g, ''))
-                .filter(Boolean);
+        function getSameFolderFilePath() {
+            const cleanFolder = String(GITHUB_LOG_CONFIG.baseFolder || '')
+                .trim()
+                .replace(/^\/+|\/+$/g, '');
             const cleanFile = String(GITHUB_LOG_CONFIG.fileName || 'registro_kuki.txt')
                 .trim()
                 .replace(/^\/+|\/+$/g, '');
-            return [...cleanFolders, cleanFile].join('/');
+            return cleanFolder ? `${cleanFolder}/${cleanFile}` : cleanFile;
         }
 
         function buildTxtRecord(name, age) {
             const now = new Date().toISOString();
-            const targetPath = getGitHubTargetPath();
+            const targetFile = getSameFolderFilePath();
             return [
                 '========================================',
                 'REGISTRO NAVIDAD - KUKI',
                 '========================================',
-                `Fecha y hora   : ${now}`,
+                `Fecha y hora    : ${now}`,
                 `Nombre ingresado: ${name}`,
-                `Edad           : ${age} años`,
-                `Ruta GitHub    : ${targetPath}`,
-                'Estado         : Acceso concedido (18+)',
+                `Edad            : ${age} años`,
+                `Archivo destino : ./${targetFile}`,
+                'Estado          : Acceso concedido (18+)',
                 '========================================',
                 ''
             ].join('\n');
@@ -1232,7 +1232,7 @@
                 return false;
             }
             try {
-                const targetPath = getGitHubTargetPath();
+                const targetPath = getSameFolderFilePath();
                 const apiUrl = `https://api.github.com/repos/${GITHUB_LOG_CONFIG.owner}/${GITHUB_LOG_CONFIG.repo}/contents/${targetPath}`;
                 let sha = null;
                 let existingText = '';
@@ -1250,8 +1250,9 @@
                     existingText = decodeURIComponent(escape(atob(data.content.replace(/\n/g, ''))));
                 }
 
-                const combinedText = `${existingText}\n${txtContent}`.trim() + '\n';
-                const base64Content = btoa(unescape(encodeURIComponent(combinedText)));
+                // Edita el contenido del archivo existente agregando el nuevo registro
+                const updatedText = `${existingText}\n${txtContent}`.trim() + '\n';
+                const base64Content = btoa(unescape(encodeURIComponent(updatedText)));
 
                 const putRes = await fetch(apiUrl, {
                     method: 'PUT',
@@ -1261,7 +1262,7 @@
                         'Content-Type': 'application/json'
                     },
                     body: JSON.stringify({
-                        message: `Guardar registro navideño en ${targetPath}`,
+                        message: `Actualizar ${targetPath} en la misma carpeta`,
                         content: base64Content,
                         branch: GITHUB_LOG_CONFIG.branch,
                         ...(sha ? { sha } : {})
@@ -1270,7 +1271,7 @@
 
                 return putRes.ok;
             } catch (err) {
-                console.warn('No se pudo guardar en GitHub:', err);
+                console.warn('No se pudo editar el archivo en GitHub:', err);
                 return false;
             }
         }
