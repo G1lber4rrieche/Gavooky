@@ -23,8 +23,10 @@
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
+            cursor: url("https://cdn-icons-png.flaticon.com/128/1327/1327778.png") 10 10, auto;
+            transform: rotate(-25deg);
         }
-
+        
         .font-letter {
             font-family: 'Cormorant Garamond', Georgia, serif;
         }
@@ -53,6 +55,19 @@
             border: 2px solid #eab308;
         }
 
+        /* Sacudida en elementos clickeables */
+        a, button, [role="button"], input[type="submit"] {
+          cursor: url("https://cdn-icons-png.flaticon.com/128/1327/1327778.png") 10 10, pointer;
+          animation: shake 0.3s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(-25deg) translate(0, 0); }
+            25% { transform: rotate(-20deg) translate(1px, -1px); }
+            50% { transform: rotate(-25deg) translate(-1px, 1px); }
+            75% { transform: rotate(-30deg) translate(1px, 1px); }
+            100% { transform: rotate(-25deg) translate(0, 0); }
+        }
         /* --- CAPAS DE FONDO Y ADORNOS (NUNCA TAPAN EL CONTENIDO) --- */
         .snowdrifts-bg {
             position: fixed;
