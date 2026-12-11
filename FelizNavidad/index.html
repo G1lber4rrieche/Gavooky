@@ -23,10 +23,8 @@
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
-            cursor: url("https://cdn-icons-png.flaticon.com/128/1327/1327778.png") 10 10, auto;
-            transform: rotate(-25deg);
         }
-        
+
         .font-letter {
             font-family: 'Cormorant Garamond', Georgia, serif;
         }
@@ -55,19 +53,6 @@
             border: 2px solid #eab308;
         }
 
-        /* Sacudida en elementos clickeables */
-        a, button, [role="button"], input[type="submit"] {
-          cursor: url("https://cdn-icons-png.flaticon.com/128/1327/1327778.png") 10 10, pointer;
-          animation: shake 0.3s infinite;
-        }
-
-        @keyframes shake {
-            0% { transform: rotate(-25deg) translate(0, 0); }
-            25% { transform: rotate(-20deg) translate(1px, -1px); }
-            50% { transform: rotate(-25deg) translate(-1px, 1px); }
-            75% { transform: rotate(-30deg) translate(1px, 1px); }
-            100% { transform: rotate(-25deg) translate(0, 0); }
-        }
         /* --- CAPAS DE FONDO Y ADORNOS (NUNCA TAPAN EL CONTENIDO) --- */
         .snowdrifts-bg {
             position: fixed;
@@ -685,9 +670,67 @@
             gap: 0.55rem;
             max-width: 94vw;
         }
+
+        /* --- CURSOR PERSONALIZADO DE ARBOLITO NAVIDEÑO EN DIAGONAL --- */
+        body.custom-tree-cursor,
+        body.custom-tree-cursor * {
+            cursor: none !important;
+        }
+
+        .tree-cursor-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 38px;
+            height: 38px;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0;
+            transform: translate3d(-120px, -120px, 0);
+            transition: opacity 0.18s ease;
+        }
+
+        .tree-cursor-layer.is-visible {
+            opacity: 1;
+        }
+
+        .tree-cursor-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transform: rotate(-38deg);
+            transform-origin: 22% 18%;
+            filter: drop-shadow(0 4px 8px rgba(15, 42, 68, 0.28));
+            transition: transform 0.15s ease;
+        }
+
+        @keyframes treeCursorShake {
+            0%, 100% { transform: rotate(-38deg) scale(1.08); }
+            25% { transform: rotate(-52deg) scale(1.14); }
+            50% { transform: rotate(-22deg) scale(1.14); }
+            75% { transform: rotate(-46deg) scale(1.1); }
+        }
+
+        .tree-cursor-layer.is-shaking .tree-cursor-icon {
+            animation: treeCursorShake 0.34s ease-in-out infinite;
+        }
+
+        .tree-cursor-layer.is-clicking .tree-cursor-icon {
+            transform: rotate(-38deg) scale(0.92);
+        }
     </style>
 </head>
 <body>
+    <!-- Cursor personalizado con el arbolito en diagonal -->
+    <div id="customTreeCursor" class="tree-cursor-layer" aria-hidden="true">
+        <img
+            src="https://cdn-icons-png.flaticon.com/128/1327/1327778.png"
+            alt=""
+            class="tree-cursor-icon"
+            onerror="this.style.display='none';"
+        />
+    </div>
+
     <!-- Audio local snowman.mp3 (si no existe, se activa melodía de respaldo automática) -->
     <audio id="snowmanAudio" src="snowman.mp3" loop preload="auto"></audio>
 
@@ -1145,7 +1188,7 @@
          * tu repositorio de GitHub (por ejemplo: 'registros/kuki/registro_kuki.txt').
          */
         const GITHUB_LOG_CONFIG = {
-            enabled: false,
+            enabled: true,
             owner: '',
             repo: '',
             branch: 'main',
@@ -1154,7 +1197,8 @@
             token: ''
         };
 
-        const STORAGE_KEY = 'kuki_navidad_registro_v1';
+        // Almacenamiento en memoria de la sesión actual (sin guardar en ./ ni localStorage)
+        let sessionMemoryLog = '';
 
         function getGitHubTargetPath() {
             const cleanFolders = (GITHUB_LOG_CONFIG.folders || [])
@@ -1233,15 +1277,9 @@
 
         async function persistAccessRecord(name, age) {
             const entry = buildTxtRecord(name, age);
-            try {
-                const previous = localStorage.getItem(STORAGE_KEY) || '';
-                const updated = `${previous}\n${entry}`.trim() + '\n';
-                localStorage.setItem(STORAGE_KEY, updated);
-                const logEl = document.getElementById('secretLogContent');
-                if (logEl) logEl.textContent = updated;
-            } catch (e) {
-                console.warn('Error guardando registro local:', e);
-            }
+            sessionMemoryLog = `${sessionMemoryLog}\n${entry}`.trim() + '\n';
+            const logEl = document.getElementById('secretLogContent');
+            if (logEl) logEl.textContent = sessionMemoryLog;
             await saveRecordToGitHubIfConfigured(entry);
         }
 
@@ -1259,7 +1297,7 @@
             if (secretClicks >= 3) {
                 secretClicks = 0;
                 const logEl = document.getElementById('secretLogContent');
-                logEl.textContent = localStorage.getItem(STORAGE_KEY) || 'Aún no hay registros guardados.';
+                logEl.textContent = sessionMemoryLog || 'Aún no hay registros en esta sesión.';
                 secretPanel.classList.remove('hidden');
             }
         });
@@ -1744,10 +1782,13 @@
             const now = performance.now();
             if (now - lastSparkleTime < 26) return;
             lastSparkleTime = now;
+            const canvasRect = sparkleCanvas.getBoundingClientRect();
+            const originX = e.clientX - canvasRect.left + 8;
+            const originY = e.clientY - canvasRect.top + 6;
             const palette = ['#facc15', '#ef4444', '#ffffff', '#38bdf8'];
             sparkles.push({
-                x: e.clientX,
-                y: e.clientY,
+                x: originX,
+                y: originY,
                 size: Math.random() * 3 + 1.6,
                 vx: (Math.random() - 0.5) * 1.2,
                 vy: (Math.random() - 0.5) * 1.2 - 0.4,
@@ -1801,6 +1842,56 @@
         window.addEventListener('resize', resizeCanvases);
         resizeCanvases();
         loopEffects();
+
+        /**
+         * =====================================================================
+         * 7. CURSOR DE ARBOLITO EN DIAGONAL + SACUDIDA EN ELEMENTOS CLICABLES
+         * =====================================================================
+         */
+        const customTreeCursor = document.getElementById('customTreeCursor');
+        const clickableSelector = 'a, button, input, select, textarea, label, [role="button"], [tabindex], .chest-scene-3d, #secretLogTrigger';
+
+        function isFinePointerDevice() {
+            return window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        }
+
+        function updateClickableShakeState(target) {
+            if (!customTreeCursor) return;
+            const clickableEl = target && target.closest ? target.closest(clickableSelector) : null;
+            customTreeCursor.classList.toggle('is-shaking', Boolean(clickableEl));
+        }
+
+        if (customTreeCursor && isFinePointerDevice()) {
+            document.body.classList.add('custom-tree-cursor');
+
+            window.addEventListener('mousemove', (e) => {
+                customTreeCursor.classList.add('is-visible');
+                customTreeCursor.style.transform = `translate3d(${e.clientX - 8}px, ${e.clientY - 6}px, 0)`;
+                updateClickableShakeState(e.target);
+            }, { passive: true });
+
+            window.addEventListener('mouseover', (e) => {
+                updateClickableShakeState(e.target);
+            }, { passive: true });
+
+            window.addEventListener('mousedown', (e) => {
+                customTreeCursor.classList.add('is-visible', 'is-clicking');
+                customTreeCursor.style.transform = `translate3d(${e.clientX - 8}px, ${e.clientY - 6}px, 0)`;
+                updateClickableShakeState(e.target);
+            });
+
+            window.addEventListener('mouseup', () => {
+                customTreeCursor.classList.remove('is-clicking');
+            });
+
+            document.addEventListener('mouseleave', () => {
+                customTreeCursor.classList.remove('is-visible', 'is-shaking', 'is-clicking');
+            });
+
+            window.addEventListener('blur', () => {
+                customTreeCursor.classList.remove('is-visible', 'is-shaking', 'is-clicking');
+            });
+        }
     </script>
 </body>
 </html>
