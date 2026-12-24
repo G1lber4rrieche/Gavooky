@@ -476,13 +476,15 @@
       });
     }
 
-    // Audio protegido con cambio automático entre fondo.mp3 y dedicada.mp3
-    const bgAudio = document.getElementById('bgAudio');
+   const bgAudio = document.getElementById('bgAudio');
     const dedAudio = document.getElementById('dedAudio');
     const toggleBgBtn = document.getElementById('toggleBgBtn');
     let bgAvailable = true;
     let dedAvailable = true;
     let bgWasPlayingBeforeDed = false;
+    let userPausedBg = false;
+
+    bgAudio.preload = 'auto';
 
     bgAudio.addEventListener('error', () => {
       bgAvailable = false;
@@ -496,15 +498,44 @@
       toggleBgBtn.textContent = bgAudio.paused ? 'Música de fondo: Pausada' : 'Música de fondo: Sonando';
     }
 
+    async function tryPlayBg(force = false) {
+      if (!bgAvailable) return false;
+      if (!force && (userPausedBg || !dedAudio.paused)) return false;
+      dedAudio.pause();
+      try {
+        await bgAudio.play();
+        userPausedBg = false;
+        updateBgLabel();
+        return true;
+      } catch (_) {
+        updateBgLabel();
+        return false;
+      }
+    }
+
+    // Intento al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      tryPlayBg(false);
+    });
+
+    // Respaldo: arranca sola en el primer clic/toque si el navegador bloqueó el autoplay
+    function unlockBgOnFirstInteraction() {
+      if (!bgAvailable || userPausedBg || !bgAudio.paused || !dedAudio.paused) return;
+      tryPlayBg(false);
+    }
+    document.addEventListener('pointerdown', unlockBgOnFirstInteraction, { once: true });
+    document.addEventListener('keydown', unlockBgOnFirstInteraction, { once: true });
+
     toggleBgBtn.addEventListener('click', async () => {
       if (!bgAvailable) return;
       if (bgAudio.paused) {
-        dedAudio.pause();
-        try { await bgAudio.play(); } catch (_) {}
+        userPausedBg = false;
+        await tryPlayBg(true);
       } else {
         bgAudio.pause();
+        userPausedBg = true;
+        updateBgLabel();
       }
-      updateBgLabel();
     });
 
     // 5 regalos + Carta a Santa
