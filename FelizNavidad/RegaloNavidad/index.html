@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Danelly — Navidad</title>
+  <style>
+    :root {
+      --bg: #120d1d;
+      --panel: #1d152e;
+      --accent: #f2c166;
+      --accent-soft: #b993ff;
+      --text: #f7f3ff;
+      --muted: #c8bfe0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #26193d, var(--bg) 72%);
+      color: var(--text); font-family: system-ui, -apple-system, sans-serif;
+    }
+    .app {
+      position: relative; width: 100vw; height: 100vh;
+      display: grid; grid-template-rows: auto 1fr auto; align-items: center;
+      padding: 18px 24px;
+    }
+    header { text-align: center; z-index: 2; }
+    header h1 {
+      font-size: clamp(1.2rem, 2.6vw, 2.2rem);
+      color: var(--accent); letter-spacing: 0.02em;
+    }
+    header p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+    .stage {
+      position: relative; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .tree-wrap {
+      position: relative; width: min(340px, 42vh); height: min(340px, 42vh);
+      display: grid; place-items: center;
+    }
+    .tree {
+      width: 0; height: 0;
+      border-left: 130px solid transparent;
+      border-right: 130px solid transparent;
+      border-bottom: 260px solid #1f5c43;
+      filter: drop-shadow(0 0 28px rgba(185, 147, 255, 0.25));
+    }
+    .santa-letter-btn {
+      position: absolute; bottom: 52px; z-index: 3;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent);
+      background: rgba(24, 16, 40, 0.9); color: var(--accent);
+      cursor: pointer; font-weight: 600; transition: transform 0.2s, opacity 0.2s;
+    }
+    .santa-letter-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .santa-letter-btn:not(:disabled):hover { transform: scale(1.06); }
+
+    .gifts {
+      display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+      margin-top: 8px; z-index: 2;
+    }
+    .gift {
+      width: 126px; padding: 10px 8px; border-radius: 14px;
+      background: linear-gradient(160deg, #3a2359, #1f1433);
+      border: 1px solid rgba(242, 193, 102, 0.45);
+      color: var(--text); cursor: pointer; text-align: center;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .gift:hover {
+      transform: translateY(-8px) scale(1.04);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+    }
+    .gift small { display: block; color: var(--accent); font-size: 0.72rem; margin-top: 4px; }
+
+    footer {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; font-size: 0.85rem; color: var(--muted); z-index: 2;
+    }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    button.pill {
+      background: var(--panel); color: var(--text); border: 1px solid rgba(255,255,255,0.18);
+      padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(8, 5, 15, 0.78);
+      display: none; place-items: center; padding: 20px; z-index: 20;
+    }
+    .modal.open { display: grid; }
+    .modal-card {
+      position: relative; width: min(720px, 94vw); max-height: 84vh; overflow: auto;
+      background: #f3e6cf; color: #2b1d12; border-radius: 16px; padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+      /* Si pones textura-papel.jpg en la carpeta, descomenta la línea siguiente */
+      /* background-image: linear-gradient(rgba(243,230,207,0.82), rgba(243,230,207,0.82)), url('textura-papel.jpg'); */
+      background-size: cover;
+    }
+    .close-btn {
+      position: sticky; top: 0; float: right;
+      background: #2b1d12; color: #f3e6cf; border: none;
+      border-radius: 999px; padding: 6px 12px; cursor: pointer;
+    }
+    .polaroid {
+      background: #fff; padding: 12px 12px 34px; border-radius: 6px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25); max-width: 360px; margin: 12px auto;
+      text-align: center;
+    }
+    .polaroid img { width: 100%; display: block; border-radius: 4px; }
+    .gallery {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px; margin-top: 14px;
+    }
+    .gallery figure {
+      background: #fff; padding: 6px; border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18); text-align: center; font-size: 0.8rem;
+    }
+    .gallery img { width: 100%; height: 120px; object-fit: cover; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Ni la distancia ni las posibilidades me impiden darte regalos</h1>
+      <p>Abre cada regalo debajo del árbol — para Danelly, de Gigi</p>
+    </header>
+
+    <main class="stage">
+      <div class="tree-wrap">
+        <div class="tree" aria-hidden="true"></div>
+        <button id="santaBtn" class="santa-letter-btn" disabled>
+          Carta a Santa (abre los 5 regalos)
+        </button>
+      </div>
+
+      <div class="gifts" id="giftsContainer"></div>
+    </main>
+
+    <footer>
+      <span id="progressText">Abiertos: 0 / 5</span>
+      <div class="controls">
+        <button class="pill" id="toggleBgBtn">Música de fondo: Pausada</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="close-btn" id="closeModal">Cerrar</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <audio id="bgAudio" src="fondo.mp3" loop preload="metadata"></audio>
+  <audio id="dedAudio" src="dedicada.mp3" preload="metadata"></audio>
+
+  <script>
+    const bgAudio = document.getElementById('bgAudio');
+    const dedAudio = document.getElementById('dedAudio');
+    const toggleBgBtn = document.getElementById('toggleBgBtn');
+    const giftsContainer = document.getElementById('giftsContainer');
+    const modal = document.getElementById('modal');
+    const modalBody = document.getElementById('modalBody');
+    const progressText = document.getElementById('progressText');
+    const santaBtn = document.getElementById('santaBtn');
+
+    let bgWasPlayingBeforeDed = false;
+    const opened = new Set();
+
+    const gifts = [
+      {
+        id: 'carta',
+        tag: 'Para Danelly de Gigi',
+        title: 'Regalo #1',
+        render: () => `
+          <h2>Carta de Navidad</h2>
+          <p style="margin-top:12px; line-height:1.7;">
+            Primero que nada quiero agradecerte por todo lo lindo que hemos vivido juntos, esas sonrisas,
+            esos despertares a tu lado, cada juego y cada tontería que hacemos juntos. Mis días a tu lado
+            nunca serán aburridos. Te amo, princesa bonita; eres una parte esencial en mi corazón y deseo
+            que este año podamos construir algo lindo nuevo para que juntos hagamos realidad todos esos
+            sueños que hemos tenido. ¡Feliz Navidad, amor!
+          </p>
+        `
+      },
+      {
+        id: 'dibujo',
+        tag: 'Para mi niña preciosa',
+        title: 'Regalo #2',
+        render: () => `
+          <h2>El dibujo</h2>
+          <div class="polaroid">
+            <img src="foto1.png" alt="Dibujo para Danelly" onerror="this.replaceWith('Pon foto1.png en la carpeta')" />
+            <p style="margin-top:8px;">Perdóname si no lo terminé 🥺 — quería que igual estuviera aquí.</p>
+          </div>
+        `
+      },
+      {
+        id: 'foto-juntos',
+        tag: 'Para mi corazón de melón',
+        title: 'Regalo #3',
+        render: () => `
+          <h2>Nuestra foto</h2>
+          <div class="polaroid">
+            <img src="foto2.png" alt="Foto juntos" onerror="this.replaceWith('Pon foto2.png en la carpeta')" />
+            <p style="margin-top:8px;">Esta foto es temporal, pero espero que en un futuro podamos hacerla juntos. Te amo.</p>
+          </div>
+        `
+      },
+      {
+        id: 'cancion',
+        tag: 'Para ti, con amor',
+        title: 'Regalo #4',
+        render: () => `
+          <h2>Canción dedicada</h2>
+          <p style="margin-top:10px; line-height:1.6;">
+            Te dedico esta canción porque no dejaré de luchar, porque sé que podemos funcionar.
+          </p>
+          <div style="margin-top:16px; display:flex; gap:10px;">
+            <button class="pill" id="playDedBtn">Reproducir dedicada</button>
+            <button class="pill" id="pauseDedBtn">Pausar</button>
+          </div>
+        `
+      },
+      {
+        id: 'recuerdos',
+        tag: 'Para Danelly de Gigi',
+        title: 'Recuerdos',
+        render: () => {
+          const items = Array.from({ length: 10 }, (_, i) => i + 1)
+            .map(n => `
+              <figure>
+                <img src="recuerdo${n}.png" alt="Recuerdo ${n}" onerror="this.style.opacity='0.35'" />
+                <figcaption>Recuerdo ${n}</figcaption>
+              </figure>
+            `).join('');
+          return `<h2>10 Recuerdos</h2><div class="gallery">${items}</div>`;
+        }
+      }
+    ];
+
+    function syncProgress() {
+      progressText.textContent = `Abiertos: ${opened.size} / ${gifts.length}`;
+      if (opened.size >= gifts.length) {
+        santaBtn.disabled = false;
+        santaBtn.textContent = '✨ Abrir Carta a Santa';
+      }
+    }
+
+    function openModal(html, onAfterOpen) {
+      modalBody.innerHTML = html;
+      modal.classList.add('open');
+      if (onAfterOpen) onAfterOpen();
+    }
+
+    gifts.forEach(g => {
+      const btn = document.createElement('button');
+      btn.className = 'gift';
+      btn.innerHTML = `<strong>${g.title}</strong><small>${g.tag}</small>`;
+      btn.addEventListener('click', () => {
+        opened.add(g.id);
+        syncProgress();
+        openModal(g.render(), () => {
+          if (g.id === 'cancion') {
+            document.getElementById('playDedBtn').onclick = async () => {
+              bgWasPlayingBeforeDed = !bgAudio.paused;
+              bgAudio.pause();
+              updateBgLabel();
+              try { await dedAudio.play(); } catch (_) {}
+            };
+            document.getElementById('pauseDedBtn').onclick = async () => {
+              dedAudio.pause();
+              if (bgWasPlayingBeforeDed) {
+                try { await bgAudio.play(); } catch (_) {}
+                updateBgLabel();
+              }
+            };
+          }
+        });
+      });
+      giftsContainer.appendChild(btn);
+    });
+
+    santaBtn.addEventListener('click', () => {
+      if (santaBtn.disabled) return;
+      openModal(`
+        <h2>Querido Santa</h2>
+        <p style="margin-top:12px; line-height:1.7;">
+          Querido Santa, pido de corazón que este año esté lleno de buenos momentos,
+          que nuestros sueños se puedan cumplir y que podamos estar juntos una vez más.
+        </p>
+      `);
+    });
+
+    dedAudio.addEventListener('ended', async () => {
+      if (bgWasPlayingBeforeDed) {
+        try { await bgAudio.play(); } catch (_) {}
+        updateBgLabel();
+      }
+    });
+
+    function updateBgLabel() {
+      toggleBgBtn.textContent = bgAudio.paused ? 'Música de fondo: Pausada' : 'Música de fondo: Sonando';
+    }
+
+    toggleBgBtn.addEventListener('click', async () => {
+      if (bgAudio.paused) {
+        dedAudio.pause();
+        try { await bgAudio.play(); } catch (_) {}
+      } else {
+        bgAudio.pause();
+      }
+      updateBgLabel();
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+  </script>
+</body>
+</html>
