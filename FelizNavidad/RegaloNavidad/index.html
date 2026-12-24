@@ -4,220 +4,390 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Para Danelly — Navidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #120d1d;
-      --panel: #1d152e;
-      --accent: #f2c166;
-      --accent-soft: #b993ff;
+      --bg-top: #1a102b;
+      --bg-bot: #0b0714;
+      --accent: #f4c96b;
+      --accent-soft: #c59eff;
       --text: #f7f3ff;
-      --muted: #c8bfe0;
+      --muted: #cfc5e6;
+      --paper: #efe0c3;
+      --ink: #2b1b12;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 20%, #26193d, var(--bg) 72%);
-      color: var(--text); font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 18%, #2e1b4d 0%, var(--bg-top) 45%, var(--bg-bot) 100%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    #snowCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
     }
     .app {
-      position: relative; width: 100vw; height: 100vh;
-      display: grid; grid-template-rows: auto 1fr auto; align-items: center;
-      padding: 18px 24px;
+      position: relative; z-index: 2;
+      width: 100vw; height: 100vh;
+      display: grid; grid-template-rows: auto 1fr auto;
+      padding: 14px 22px; gap: 6px;
     }
-    header { text-align: center; z-index: 2; }
+    header { text-align: center; }
     header h1 {
-      font-size: clamp(1.2rem, 2.6vw, 2.2rem);
-      color: var(--accent); letter-spacing: 0.02em;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(1.15rem, 2.5vw, 2.05rem);
+      color: var(--accent);
+      text-shadow: 0 2px 24px rgba(244, 201, 107, 0.32);
+      line-height: 1.15;
     }
-    header p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 3px; }
 
     .stage {
-      position: relative; width: 100%; height: 100%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      min-height: 0;
     }
-    .tree-wrap {
-      position: relative; width: min(340px, 42vh); height: min(340px, 42vh);
+    .tree-scene {
+      position: relative;
+      width: min(390px, 46vh); height: min(390px, 46vh);
       display: grid; place-items: center;
+      margin-bottom: -18px;
     }
-    .tree {
-      width: 0; height: 0;
-      border-left: 130px solid transparent;
-      border-right: 130px solid transparent;
-      border-bottom: 260px solid #1f5c43;
-      filter: drop-shadow(0 0 28px rgba(185, 147, 255, 0.25));
+    .tree-svg {
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 24px rgba(197, 158, 255, 0.2));
     }
-    .santa-letter-btn {
-      position: absolute; bottom: 52px; z-index: 3;
-      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent);
-      background: rgba(24, 16, 40, 0.9); color: var(--accent);
-      cursor: pointer; font-weight: 600; transition: transform 0.2s, opacity 0.2s;
+    .bulb { animation: blink 2.2s infinite ease-in-out; transform-origin: center; }
+    .bulb:nth-child(2n) { animation-delay: 0.6s; }
+    .bulb:nth-child(3n) { animation-delay: 1.2s; }
+    @keyframes blink {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+      50% { opacity: 0.35; filter: none; }
     }
-    .santa-letter-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .santa-letter-btn:not(:disabled):hover { transform: scale(1.06); }
 
-    .gifts {
-      display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
-      margin-top: 8px; z-index: 2;
+    .santa-note {
+      position: absolute; bottom: 26%; z-index: 4;
+      transform: rotate(-7deg);
+      padding: 8px 14px; border-radius: 10px;
+      border: 1.5px solid rgba(244, 201, 107, 0.85);
+      background: linear-gradient(145deg, #f6e7c8, #dfc392);
+      color: #3a1f12;
+      font-family: 'Caveat', cursive; font-size: 1.15rem; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .gift {
-      width: 126px; padding: 10px 8px; border-radius: 14px;
-      background: linear-gradient(160deg, #3a2359, #1f1433);
-      border: 1px solid rgba(242, 193, 102, 0.45);
-      color: var(--text); cursor: pointer; text-align: center;
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    .santa-note.locked {
+      background: rgba(25, 17, 41, 0.88);
+      color: var(--muted);
+      border-style: dashed;
+      border-color: rgba(255, 255, 255, 0.28);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem; font-weight: 600;
+      transform: rotate(-4deg);
+      cursor: not-allowed;
     }
-    .gift:hover {
-      transform: translateY(-8px) scale(1.04);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+    .santa-note:not(.locked):hover {
+      transform: rotate(-2deg) scale(1.08);
+      box-shadow: 0 0 24px rgba(244, 201, 107, 0.75);
     }
-    .gift small { display: block; color: var(--accent); font-size: 0.72rem; margin-top: 4px; }
+
+    .gifts-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 14px;
+      z-index: 5; padding-bottom: 6px;
+    }
+    .gift-box {
+      position: relative;
+      width: 124px; padding: 20px 10px 12px;
+      border-radius: 14px;
+      background: linear-gradient(165deg, var(--box-a, #8b1e3f), var(--box-b, #4c0d22));
+      border: 1px solid rgba(255, 232, 179, 0.35);
+      color: #fff; cursor: pointer; text-align: center;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+      transition: transform 0.24s cubic-bezier(.2,.8,.2,1), box-shadow 0.24s ease;
+    }
+    .gift-box::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 16px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #d79c35, #ffe299, #c48622);
+      opacity: 0.92;
+    }
+    .gift-box::after {
+      content: "🎀"; position: absolute; top: -15px; left: 50%;
+      transform: translateX(-50%); font-size: 1.35rem;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+    }
+    .gift-box:hover {
+      transform: translateY(-10px) rotate(-1.5deg) scale(1.04);
+      box-shadow: 0 18px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(244, 201, 107, 0.28);
+    }
+    .gift-box.opened { outline: 2px solid rgba(244, 201, 107, 0.65); }
+    .gift-label {
+      position: relative; z-index: 2;
+      display: inline-block;
+      background: #fdf3dc; color: #361d12;
+      padding: 4px 7px; border-radius: 6px;
+      font-family: 'Caveat', cursive; font-size: 0.98rem; font-weight: 700;
+      line-height: 1.05;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .gift-num {
+      position: relative; z-index: 2;
+      display: block; margin-top: 6px;
+      font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+      color: #ffe8b8;
+    }
 
     footer {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; font-size: 0.85rem; color: var(--muted); z-index: 2;
+      gap: 12px; font-size: 0.85rem; color: var(--muted);
     }
-    .controls { display: flex; gap: 8px; align-items: center; }
-    button.pill {
-      background: var(--panel); color: var(--text); border: 1px solid rgba(255,255,255,0.18);
-      padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    .pill {
+      background: rgba(31, 20, 51, 0.88);
+      color: var(--text);
+      border: 1px solid rgba(244, 201, 107, 0.35);
+      padding: 6px 13px; border-radius: 999px; cursor: pointer;
+      font-size: 0.82rem;
     }
+    .pill:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .modal {
-      position: fixed; inset: 0; background: rgba(8, 5, 15, 0.78);
-      display: none; place-items: center; padding: 20px; z-index: 20;
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(7, 4, 14, 0.82); backdrop-filter: blur(5px);
+      display: none; place-items: center; padding: 18px;
     }
     .modal.open { display: grid; }
-    .modal-card {
-      position: relative; width: min(720px, 94vw); max-height: 84vh; overflow: auto;
-      background: #f3e6cf; color: #2b1d12; border-radius: 16px; padding: 28px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
-      /* Si guardas textura-papel.jpg en la carpeta, descomenta la línea siguiente */
-      /* background-image: linear-gradient(rgba(243,230,207,0.82), rgba(243,230,207,0.82)), url('textura-papel.jpg'); */
-      background-size: cover;
+    .collage-card {
+      position: relative;
+      width: min(740px, 95vw); max-height: 86vh; overflow: auto;
+      background:
+        linear-gradient(rgba(239, 224, 195, 0.84), rgba(239, 224, 195, 0.88)),
+        url('textura-papel.jpg') center/cover no-repeat,
+        var(--paper);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 32px 28px 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+      border: 2px solid rgba(110, 72, 38, 0.35);
+    }
+    .tape {
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+      width: 118px; height: 26px;
+      background: rgba(214, 179, 114, 0.75);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .stamp {
+      position: absolute; top: 18px; right: 68px;
+      border: 2px dashed #9e2a2b; color: #9e2a2b;
+      padding: 3px 8px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700; transform: rotate(9deg);
+      opacity: 0.85;
     }
     .close-btn {
-      position: sticky; top: 0; float: right;
-      background: #2b1d12; color: #f3e6cf; border: none;
-      border-radius: 999px; padding: 6px 12px; cursor: pointer;
+      position: sticky; top: 0; float: right; z-index: 2;
+      background: #2b1b12; color: #f6e7c8; border: none;
+      border-radius: 999px; padding: 6px 13px; cursor: pointer; font-weight: 600;
+    }
+    .letter-text {
+      font-family: 'Caveat', cursive; font-size: 1.5rem; line-height: 1.45;
+      margin-top: 12px;
     }
     .polaroid {
-      background: #fff; padding: 12px 12px 34px; border-radius: 6px;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.25); max-width: 360px; margin: 12px auto;
-      text-align: center;
+      background: #fff; padding: 12px 12px 30px; border-radius: 6px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
+      max-width: 380px; margin: 14px auto 4px; text-align: center;
+      transform: rotate(-1deg);
     }
-    .polaroid img { width: 100%; display: block; border-radius: 4px; }
+    .polaroid img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 4px; }
+    .temp-placeholder {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; min-height: 165px; padding: 16px; border-radius: 8px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(120, 78, 42, 0.08),
+        rgba(120, 78, 42, 0.08) 12px,
+        rgba(244, 201, 107, 0.16) 12px,
+        rgba(244, 201, 107, 0.16) 24px
+      );
+      border: 1.5px dashed rgba(92, 57, 29, 0.45);
+      color: #4b311e; font-size: 0.9rem;
+    }
     .gallery {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       gap: 12px; margin-top: 14px;
     }
     .gallery figure {
       background: #fff; padding: 6px; border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.18); text-align: center; font-size: 0.8rem;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18); text-align: center; font-size: 0.82rem;
     }
-    .gallery img { width: 100%; height: 120px; object-fit: cover; border-radius: 5px; }
-    .missing-img {
-      display: grid; place-items: center; min-height: 120px;
-      background: rgba(43, 29, 18, 0.08); border: 1px dashed rgba(43, 29, 18, 0.35);
-      border-radius: 6px; padding: 10px; font-size: 0.82rem; color: #5b4330;
-    }
+    .gallery img { width: 100%; height: 112px; object-fit: cover; border-radius: 5px; }
+    .gallery .temp-placeholder { min-height: 112px; font-size: 0.76rem; }
   </style>
 </head>
 <body>
+  <canvas id="snowCanvas"></canvas>
+
   <div class="app">
     <header>
       <h1>Ni la distancia ni las posibilidades me impiden darte regalos</h1>
-      <p>Abre cada regalo debajo del árbol — para Danelly, de Gigi</p>
+      <p>Pasa el cursor y abre cada regalo debajo del árbol — para Danelly, de Gigi</p>
     </header>
 
     <main class="stage">
-      <div class="tree-wrap">
-        <div class="tree" aria-hidden="true"></div>
-        <button id="santaBtn" class="santa-letter-btn" disabled>
-          Carta a Santa (abre los 5 regalos)
+      <div class="tree-scene">
+        <svg class="tree-svg" viewBox="0 0 320 340" aria-hidden="true">
+          <defs>
+            <linearGradient id="pineGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2f8f63" />
+              <stop offset="100%" stop-color="#144432" />
+            </linearGradient>
+          </defs>
+          <rect x="138" y="278" width="44" height="44" rx="5" fill="#5c331c" />
+          <polygon points="160,24 62,148 258,148" fill="url(#pineGrad)" />
+          <polygon points="160,82 44,218 276,218" fill="url(#pineGrad)" />
+          <polygon points="160,146 28,286 292,286" fill="url(#pineGrad)" />
+          <polygon points="160,6 171,36 203,36 177,55 187,85 160,66 133,85 143,55 117,36 149,36" fill="#ffd966" />
+          <g fill="#ffdf7d">
+            <circle class="bulb" cx="132" cy="122" r="5" fill="#ff6b6b" />
+            <circle class="bulb" cx="192" cy="130" r="5" fill="#ffe066" />
+            <circle class="bulb" cx="110" cy="195" r="5" fill="#74c0fc" />
+            <circle class="bulb" cx="168" cy="182" r="5" fill="#ff8787" />
+            <circle class="bulb" cx="215" cy="204" r="5" fill="#ffd43b" />
+            <circle class="bulb" cx="92" cy="264" r="5" fill="#ffd43b" />
+            <circle class="bulb" cx="152" cy="252" r="5" fill="#ff6b6b" />
+            <circle class="bulb" cx="232" cy="266" r="5" fill="#69db7c" />
+          </g>
+        </svg>
+
+        <button id="santaBtn" class="santa-note locked" disabled>
+          🔒 Carta a Santa (0/5)
         </button>
       </div>
 
-      <div class="gifts" id="giftsContainer"></div>
+      <div class="gifts-row" id="giftsRow"></div>
     </main>
 
     <footer>
       <span id="progressText">Abiertos: 0 / 5</span>
-      <div class="controls">
-        <button class="pill" id="toggleBgBtn">Música de fondo: Pausada</button>
-      </div>
+      <button class="pill" id="toggleBgBtn">Música de fondo: Pausada</button>
     </footer>
   </div>
 
   <div class="modal" id="modal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <button class="close-btn" id="closeModal">Cerrar</button>
+    <div class="collage-card">
+      <div class="tape"></div>
+      <div class="stamp">NAV. 2026</div>
+      <button class="close-btn" id="closeModal">Cerrar ✕</button>
       <div id="modalBody"></div>
     </div>
   </div>
 
-  <audio id="bgAudio" src="fondo.mp3" loop preload="metadata"></audio>
-  <audio id="dedAudio" src="dedicada.mp3" preload="metadata"></audio>
+  <audio id="bgAudio" src="fondo.mp3" loop preload="none"></audio>
+  <audio id="dedAudio" src="dedicada.mp3" preload="none"></audio>
 
   <script>
-    const bgAudio = document.getElementById('bgAudio');
-    const dedAudio = document.getElementById('dedAudio');
-    const toggleBgBtn = document.getElementById('toggleBgBtn');
-    const giftsContainer = document.getElementById('giftsContainer');
-    const modal = document.getElementById('modal');
-    const modalBody = document.getElementById('modalBody');
-    const progressText = document.getElementById('progressText');
-    const santaBtn = document.getElementById('santaBtn');
-
-    let bgWasPlayingBeforeDed = false;
-    const opened = new Set();
-
-    // Opcional: si quieres evitar 404 en consola, pon aquí el archivo exacto de cada imagen.
-    // Si lo dejas vacío, probará automáticamente png, jpg, jpeg y webp.
-    const MEDIA_FILES = {
-      // foto1: 'foto1.png',
-      // foto2: 'foto2.jpg',
-      // recuerdo1: 'recuerdo1.webp',
-    };
-    const EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
-
-    function loadLocalImage(imgEl, baseName, fallbackText = 'Imagen no encontrada') {
-      const explicit = MEDIA_FILES[baseName];
-      const candidates = explicit
-        ? [explicit, ...EXTENSIONS.map(ext => `${baseName}.${ext}`).filter(f => f !== explicit)]
-        : EXTENSIONS.map(ext => `${baseName}.${ext}`);
-
-      let idx = 0;
-
-      function tryNext() {
-        if (idx >= candidates.length) {
-          const box = document.createElement('div');
-          box.className = 'missing-img';
-          box.textContent = fallbackText;
-          imgEl.replaceWith(box);
-          return;
-        }
-        imgEl.src = candidates[idx++];
-      }
-
-      imgEl.onerror = tryNext;
-      tryNext();
+    // Nieve
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      flakes = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: 1.2 + Math.random() * 2.8,
+        v: 0.5 + Math.random() * 1.4,
+        drift: (Math.random() - 0.5) * 0.6
+      }));
     }
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255, 250, 240, 0.82)';
+      for (const f of flakes) {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.v;
+        f.x += f.drift;
+        if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    window.addEventListener('resize', resizeSnow);
+    resizeSnow();
+    drawSnow();
+
+    // Imágenes con auto-extensión + placeholder temporal sin errores molestos
+    const EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
+    const MEDIA_FILES = {};
 
     function hydrateImages(container) {
       container.querySelectorAll('img.auto-img').forEach(img => {
         const base = img.dataset.base;
-        loadLocalImage(img, base, `Falta ${base}`);
+        const label = img.dataset.label || base;
+        const explicit = MEDIA_FILES[base];
+        const list = explicit
+          ? [explicit, ...EXTENSIONS.map(e => `${base}.${e}`).filter(x => x !== explicit)]
+          : EXTENSIONS.map(e => `${base}.${e}`);
+        let i = 0;
+        const next = () => {
+          if (i >= list.length) {
+            const box = document.createElement('div');
+            box.className = 'temp-placeholder';
+            box.innerHTML = `<span>🎄 Vista temporal</span><strong>${label}</strong><small>Sube tu archivo cuando lo tengas</small>`;
+            img.replaceWith(box);
+            return;
+          }
+          img.src = list[i++];
+        };
+        img.onerror = next;
+        next();
       });
     }
 
+    // Audio seguro
+    const bgAudio = document.getElementById('bgAudio');
+    const dedAudio = document.getElementById('dedAudio');
+    const toggleBgBtn = document.getElementById('toggleBgBtn');
+    let bgAvailable = true;
+    let dedAvailable = true;
+    let bgWasPlayingBeforeDed = false;
+
+    bgAudio.addEventListener('error', () => {
+      bgAvailable = false;
+      toggleBgBtn.textContent = 'Música no cargada (opcional)';
+      toggleBgBtn.disabled = true;
+    });
+    dedAudio.addEventListener('error', () => { dedAvailable = false; });
+
+    function updateBgLabel() {
+      if (!bgAvailable) return;
+      toggleBgBtn.textContent = bgAudio.paused ? 'Música de fondo: Pausada' : 'Música de fondo: Sonando';
+    }
+
+    toggleBgBtn.addEventListener('click', async () => {
+      if (!bgAvailable) return;
+      if (bgAudio.paused) {
+        dedAudio.pause();
+        try { await bgAudio.play(); } catch (_) {}
+      } else {
+        bgAudio.pause();
+      }
+      updateBgLabel();
+    });
+
+    // Regalos
     const gifts = [
       {
-        id: 'carta',
-        tag: 'Para Danelly de Gigi',
-        title: 'Regalo #1',
+        id: 'carta', num: 'Regalo #1', tag: 'Para Danelly de Gigi',
+        a: '#9b2226', b: '#590d22',
         render: () => `
           <h2>Carta de Navidad</h2>
-          <p style="margin-top:12px; line-height:1.7;">
+          <p class="letter-text">
             Primero que nada quiero agradecerte por todo lo lindo que hemos vivido juntos, esas sonrisas,
             esos despertares a tu lado, cada juego y cada tontería que hacemos juntos. Mis días a tu lado
             nunca serán aburridos. Te amo, princesa bonita; eres una parte esencial en mi corazón y deseo
@@ -227,93 +397,106 @@
         `
       },
       {
-        id: 'dibujo',
-        tag: 'Para mi niña preciosa',
-        title: 'Regalo #2',
+        id: 'dibujo', num: 'Regalo #2', tag: 'Para mi niña preciosa',
+        a: '#2b6cb0', b: '#1a365d',
         render: () => `
           <h2>El dibujo</h2>
           <div class="polaroid">
-            <img class="auto-img" data-base="foto1" alt="Dibujo para Danelly" />
-            <p style="margin-top:8px;">Perdóname si no lo terminé 🥺 — quería que igual estuviera aquí.</p>
+            <img class="auto-img" data-base="foto1" data-label="foto1 (dibujo)" alt="Dibujo" />
+            <p class="letter-text" style="font-size:1.25rem;">
+              Perdóname si no lo terminé 🥺 — quería que igual estuviera aquí.
+            </p>
           </div>
         `
       },
       {
-        id: 'foto-juntos',
-        tag: 'Para mi corazón de melón',
-        title: 'Regalo #3',
+        id: 'foto', num: 'Regalo #3', tag: 'Para mi corazón de melón',
+        a: '#2f855a', b: '#1c4532',
         render: () => `
           <h2>Nuestra foto</h2>
           <div class="polaroid">
-            <img class="auto-img" data-base="foto2" alt="Foto juntos" />
-            <p style="margin-top:8px;">Esta foto es temporal, pero espero que en un futuro podamos hacerla juntos. Te amo.</p>
+            <img class="auto-img" data-base="foto2" data-label="foto2 (juntos)" alt="Foto juntos" />
+            <p class="letter-text" style="font-size:1.25rem;">
+              Esta foto es temporal, pero espero que en un futuro podamos hacerla juntos. Te amo.
+            </p>
           </div>
         `
       },
       {
-        id: 'cancion',
-        tag: 'Para ti, con amor',
-        title: 'Regalo #4',
+        id: 'cancion', num: 'Regalo #4', tag: 'Para ti, con amor',
+        a: '#7b2cbf', b: '#3c096c',
         render: () => `
           <h2>Canción dedicada</h2>
-          <p style="margin-top:10px; line-height:1.6;">
+          <p class="letter-text">
             Te dedico esta canción porque no dejaré de luchar, porque sé que podemos funcionar.
           </p>
-          <div style="margin-top:16px; display:flex; gap:10px;">
-            <button class="pill" id="playDedBtn">Reproducir dedicada</button>
-            <button class="pill" id="pauseDedBtn">Pausar</button>
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="pill" id="playDedBtn" ${dedAvailable ? '' : 'disabled'}>▶ Reproducir dedicada</button>
+            <button class="pill" id="pauseDedBtn">⏸ Pausar</button>
           </div>
         `
       },
       {
-        id: 'recuerdos',
-        tag: 'Para Danelly de Gigi',
-        title: 'Recuerdos',
+        id: 'recuerdos', num: 'Regalo #5', tag: 'Recuerdos',
+        a: '#b7791f', b: '#744210',
         render: () => {
-          const items = Array.from({ length: 10 }, (_, i) => `
+          const cards = Array.from({ length: 10 }, (_, i) => `
             <figure>
-              <img class="auto-img" data-base="recuerdo${i + 1}" alt="Recuerdo ${i + 1}" />
+              <img class="auto-img" data-base="recuerdo${i + 1}" data-label="recuerdo${i + 1}" alt="Recuerdo ${i + 1}" />
               <figcaption>Recuerdo ${i + 1}</figcaption>
             </figure>
           `).join('');
-          return `<h2>10 Recuerdos</h2><div class="gallery">${items}</div>`;
+          return `<h2>Nuestros 10 recuerdos</h2><div class="gallery">${cards}</div>`;
         }
       }
     ];
+
+    const giftsRow = document.getElementById('giftsRow');
+    const santaBtn = document.getElementById('santaBtn');
+    const progressText = document.getElementById('progressText');
+    const modal = document.getElementById('modal');
+    const modalBody = document.getElementById('modalBody');
+    const opened = new Set();
 
     function syncProgress() {
       progressText.textContent = `Abiertos: ${opened.size} / ${gifts.length}`;
       if (opened.size >= gifts.length) {
         santaBtn.disabled = false;
+        santaBtn.classList.remove('locked');
         santaBtn.textContent = '✨ Abrir Carta a Santa';
+      } else {
+        santaBtn.textContent = `🔒 Carta a Santa (${opened.size}/${gifts.length})`;
       }
     }
 
-    function openModal(html, onAfterOpen) {
+    function openModal(html, after) {
       modalBody.innerHTML = html;
       hydrateImages(modalBody);
       modal.classList.add('open');
-      if (onAfterOpen) onAfterOpen();
+      if (after) after();
     }
 
     gifts.forEach(g => {
       const btn = document.createElement('button');
-      btn.className = 'gift';
-      btn.innerHTML = `<strong>${g.title}</strong><small>${g.tag}</small>`;
+      btn.className = 'gift-box';
+      btn.style.setProperty('--box-a', g.a);
+      btn.style.setProperty('--box-b', g.b);
+      btn.innerHTML = `<span class="gift-label">${g.tag}</span><span class="gift-num">${g.num}</span>`;
       btn.addEventListener('click', () => {
         opened.add(g.id);
+        btn.classList.add('opened');
         syncProgress();
         openModal(g.render(), () => {
-          if (g.id === 'cancion') {
+          if (g.id === 'cancion' && dedAvailable) {
             document.getElementById('playDedBtn').onclick = async () => {
-              bgWasPlayingBeforeDed = !bgAudio.paused;
+              bgWasPlayingBeforeDed = bgAvailable && !bgAudio.paused;
               bgAudio.pause();
               updateBgLabel();
               try { await dedAudio.play(); } catch (_) {}
             };
             document.getElementById('pauseDedBtn').onclick = async () => {
               dedAudio.pause();
-              if (bgWasPlayingBeforeDed) {
+              if (bgWasPlayingBeforeDed && bgAvailable) {
                 try { await bgAudio.play(); } catch (_) {}
                 updateBgLabel();
               }
@@ -321,14 +504,14 @@
           }
         });
       });
-      giftsContainer.appendChild(btn);
+      giftsRow.appendChild(btn);
     });
 
     santaBtn.addEventListener('click', () => {
       if (santaBtn.disabled) return;
       openModal(`
         <h2>Querido Santa</h2>
-        <p style="margin-top:12px; line-height:1.7;">
+        <p class="letter-text">
           Querido Santa, pido de corazón que este año esté lleno de buenos momentos,
           que nuestros sueños se puedan cumplir y que podamos estar juntos una vez más.
         </p>
@@ -336,24 +519,10 @@
     });
 
     dedAudio.addEventListener('ended', async () => {
-      if (bgWasPlayingBeforeDed) {
+      if (bgWasPlayingBeforeDed && bgAvailable) {
         try { await bgAudio.play(); } catch (_) {}
         updateBgLabel();
       }
-    });
-
-    function updateBgLabel() {
-      toggleBgBtn.textContent = bgAudio.paused ? 'Música de fondo: Pausada' : 'Música de fondo: Sonando';
-    }
-
-    toggleBgBtn.addEventListener('click', async () => {
-      if (bgAudio.paused) {
-        dedAudio.pause();
-        try { await bgAudio.play(); } catch (_) {}
-      } else {
-        bgAudio.pause();
-      }
-      updateBgLabel();
     });
 
     document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
