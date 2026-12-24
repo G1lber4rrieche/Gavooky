@@ -226,7 +226,10 @@
       max-width: 390px; margin: 16px auto 4px; text-align: center;
       transform: rotate(-1deg);
     }
-    .polaroid img { width: 100%; max-height: 310px; object-fit: cover; border-radius: 4px; }
+    .polaroid img {
+      width: 100%; max-height: 330px;
+      object-fit: contain; background: #f5ecdc; border-radius: 4px;
+    }
     .temp-placeholder {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 6px; min-height: 170px; padding: 16px; border-radius: 8px;
@@ -245,16 +248,54 @@
       gap: 12px; margin-top: 16px;
     }
     .gallery figure {
+      position: relative;
       background: #fff; padding: 6px; border-radius: 8px;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18); text-align: center; font-size: 0.82rem;
+      cursor: zoom-in;
     }
-    .gallery img { width: 100%; height: 114px; object-fit: cover; border-radius: 5px; }
-    .gallery .temp-placeholder { min-height: 114px; font-size: 0.76rem; }
+    .gallery img {
+      width: 100%; height: 124px;
+      object-fit: contain; background: #f5ecdc; border-radius: 5px;
+    }
+    .gallery .temp-placeholder { min-height: 124px; font-size: 0.76rem; }
     .vinyl-bar {
       margin-top: 18px; padding: 14px 16px; border-radius: 12px;
       background: rgba(43, 27, 18, 0.08);
       border: 1px solid rgba(110, 72, 38, 0.25);
       display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* Vista previa flotante sin recortes al pasar el mouse */
+    .photo-hover-preview {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      display: none;
+      width: min(450px, 88vw);
+      max-height: 78vh;
+      padding: 10px 10px 14px;
+      border-radius: 14px;
+      background: #fffaf0;
+      border: 2px solid rgba(244, 201, 107, 0.92);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+      text-align: center;
+      color: #2b1b12;
+    }
+    .photo-hover-preview.active { display: block; }
+    .photo-hover-preview img {
+      display: block;
+      width: 100%;
+      max-height: 65vh;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #1b1229;
+    }
+    .photo-hover-preview span {
+      display: block;
+      margin-top: 8px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.38rem;
+      font-weight: 700;
     }
   </style>
 </head>
@@ -315,6 +356,11 @@
       <button class="close-btn" id="closeModal">Cerrar ✕</button>
       <div id="modalBody"></div>
     </div>
+  </div>
+
+  <div class="photo-hover-preview" id="photoHoverPreview" aria-hidden="true">
+    <img id="hoverPreviewImg" alt="" />
+    <span id="hoverPreviewCaption"></span>
   </div>
 
   <audio id="bgAudio" src="fondo.mp3" loop preload="none"></audio>
@@ -378,6 +424,54 @@
         };
         img.onerror = next;
         next();
+      });
+    }
+
+    // Vista previa grande sin recortes al pasar el mouse
+    const hoverPreview = document.getElementById('photoHoverPreview');
+    const hoverImg = document.getElementById('hoverPreviewImg');
+    const hoverCaption = document.getElementById('hoverPreviewCaption');
+
+    function hideHoverPreview() {
+      hoverPreview.classList.remove('active');
+    }
+
+    function positionHoverPreview(e) {
+      const pad = 18;
+      const rect = hoverPreview.getBoundingClientRect();
+      let left = e.clientX + pad;
+      let top = e.clientY - rect.height * 0.45;
+
+      if (left + rect.width > window.innerWidth - 12) {
+        left = e.clientX - rect.width - pad;
+      }
+      if (left < 12) left = 12;
+      if (top < 12) top = 12;
+      if (top + rect.height > window.innerHeight - 12) {
+        top = window.innerHeight - rect.height - 12;
+      }
+
+      hoverPreview.style.left = `${left}px`;
+      hoverPreview.style.top = `${top}px`;
+    }
+
+    function bindGalleryHover(container) {
+      container.querySelectorAll('.gallery figure').forEach(fig => {
+        const img = fig.querySelector('img');
+        const caption = fig.querySelector('figcaption')?.textContent || '';
+        if (!img || !img.src) return;
+
+        fig.addEventListener('mouseenter', e => {
+          const src = img.currentSrc || img.src;
+          if (!src) return;
+          hoverImg.src = src;
+          hoverCaption.textContent = caption;
+          hoverPreview.classList.add('active');
+          positionHoverPreview(e);
+        });
+
+        fig.addEventListener('mousemove', positionHoverPreview);
+        fig.addEventListener('mouseleave', hideHoverPreview);
       });
     }
 
@@ -484,14 +578,14 @@
         render: () => {
           const cards = Array.from({ length: 10 }, (_, i) => `
             <figure>
-              <img class="auto-img" data-base="recuerdos${i + 1}" data-label="recuerdos${i + 1}" alt="Recuerdos ${i + 1}" />
-              <figcaption>Recuerdos ${i + 1}</figcaption>
+              <img class="auto-img" data-base="recuerdos${i + 1}" data-label="recuerdos${i + 1}" alt="Recuerdo ${i + 1}" />
+              <figcaption>Recuerdo ${i + 1}</figcaption>
             </figure>
           `).join('');
           return `
             <h2>Nuestros 10 recuerdos</h2>
             <p class="letter-text" style="font-size:1.25rem; margin-top:8px;">
-              Pequeñas postales de lo que ya vivimos y de todo lo que aún nos falta por guardar.
+              Pasa el cursor sobre cada foto para verla grande y sin recortes.
             </p>
             <div class="gallery">${cards}</div>
           `;
@@ -518,10 +612,12 @@
     }
 
     function openModal(html, after) {
+      hideHoverPreview();
       modalBody.innerHTML = html;
       hydrateImages(modalBody);
       modal.classList.add('open');
       if (after) after();
+      requestAnimationFrame(() => bindGalleryHover(modalBody));
     }
 
     gifts.forEach(g => {
@@ -576,8 +672,13 @@
       }
     });
 
-    document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+    function closeModal() {
+      hideHoverPreview();
+      modal.classList.remove('open');
+    }
+
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
   </script>
 </body>
 </html>
