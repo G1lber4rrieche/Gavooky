@@ -6,22 +6,25 @@
   <title>Para Danelly — Navidad</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-top: #1a102b;
-      --bg-bot: #0b0714;
+      --bg-top: #23143b;
+      --bg-mid: #140c24;
+      --bg-bot: #090512;
       --accent: #f4c96b;
-      --accent-soft: #c59eff;
-      --text: #f7f3ff;
-      --muted: #cfc5e6;
+      --accent-soft: #c8a2ff;
+      --text: #f8f4ff;
+      --muted: #d1c6e8;
       --paper: #efe0c3;
       --ink: #2b1b12;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 18%, #2e1b4d 0%, var(--bg-top) 45%, var(--bg-bot) 100%);
+      background:
+        radial-gradient(circle at 50% 14%, rgba(244, 201, 107, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 25%, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
       color: var(--text);
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     }
@@ -38,9 +41,9 @@
     header { text-align: center; }
     header h1 {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(1.15rem, 2.5vw, 2.05rem);
+      font-size: clamp(1.15rem, 2.5vw, 2.1rem);
       color: var(--accent);
-      text-shadow: 0 2px 24px rgba(244, 201, 107, 0.32);
+      text-shadow: 0 2px 24px rgba(244, 201, 107, 0.35);
       line-height: 1.15;
     }
     header p { color: var(--muted); font-size: 0.9rem; margin-top: 3px; }
@@ -52,36 +55,36 @@
     }
     .tree-scene {
       position: relative;
-      width: min(390px, 46vh); height: min(390px, 46vh);
+      width: min(395px, 46vh); height: min(395px, 46vh);
       display: grid; place-items: center;
-      margin-bottom: -18px;
+      margin-bottom: -16px;
     }
     .tree-svg {
       width: 100%; height: 100%;
-      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 24px rgba(197, 158, 255, 0.2));
+      filter: drop-shadow(0 14px 34px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 26px rgba(200, 162, 255, 0.22));
     }
     .bulb { animation: blink 2.2s infinite ease-in-out; transform-origin: center; }
-    .bulb:nth-child(2n) { animation-delay: 0.6s; }
-    .bulb:nth-child(3n) { animation-delay: 1.2s; }
+    .bulb:nth-child(2n) { animation-delay: 0.65s; }
+    .bulb:nth-child(3n) { animation-delay: 1.25s; }
     @keyframes blink {
-      0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px currentColor); }
       50% { opacity: 0.35; filter: none; }
     }
 
     .santa-note {
-      position: absolute; bottom: 26%; z-index: 4;
+      position: absolute; bottom: 25%; z-index: 4;
       transform: rotate(-7deg);
-      padding: 8px 14px; border-radius: 10px;
-      border: 1.5px solid rgba(244, 201, 107, 0.85);
-      background: linear-gradient(145deg, #f6e7c8, #dfc392);
+      padding: 8px 15px; border-radius: 10px;
+      border: 1.5px solid rgba(244, 201, 107, 0.92);
+      background: linear-gradient(145deg, #f8ebd0, #dfc08c);
       color: #3a1f12;
-      font-family: 'Caveat', cursive; font-size: 1.15rem; font-weight: 700;
+      font-family: 'Caveat', cursive; font-size: 1.2rem; font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .santa-note.locked {
-      background: rgba(25, 17, 41, 0.88);
+      background: rgba(24, 16, 40, 0.9);
       color: var(--muted);
       border-style: dashed;
       border-color: rgba(255, 255, 255, 0.28);
@@ -92,7 +95,7 @@
     }
     .santa-note:not(.locked):hover {
       transform: rotate(-2deg) scale(1.08);
-      box-shadow: 0 0 24px rgba(244, 201, 107, 0.75);
+      box-shadow: 0 0 26px rgba(244, 201, 107, 0.8);
     }
 
     .gifts-row {
@@ -101,36 +104,36 @@
     }
     .gift-box {
       position: relative;
-      width: 124px; padding: 20px 10px 12px;
+      width: 128px; padding: 21px 10px 12px;
       border-radius: 14px;
       background: linear-gradient(165deg, var(--box-a, #8b1e3f), var(--box-b, #4c0d22));
-      border: 1px solid rgba(255, 232, 179, 0.35);
+      border: 1px solid rgba(255, 232, 179, 0.42);
       color: #fff; cursor: pointer; text-align: center;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.28);
       transition: transform 0.24s cubic-bezier(.2,.8,.2,1), box-shadow 0.24s ease;
     }
     .gift-box::before {
       content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 16px;
       transform: translateX(-50%);
-      background: linear-gradient(90deg, #d79c35, #ffe299, #c48622);
-      opacity: 0.92;
+      background: linear-gradient(90deg, #d79c35, #ffe59e, #c48622);
+      opacity: 0.94;
     }
     .gift-box::after {
       content: "🎀"; position: absolute; top: -15px; left: 50%;
-      transform: translateX(-50%); font-size: 1.35rem;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+      transform: translateX(-50%); font-size: 1.38rem;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
     }
     .gift-box:hover {
       transform: translateY(-10px) rotate(-1.5deg) scale(1.04);
-      box-shadow: 0 18px 30px rgba(0, 0, 0, 0.55), 0 0 18px rgba(244, 201, 107, 0.28);
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(244, 201, 107, 0.3);
     }
-    .gift-box.opened { outline: 2px solid rgba(244, 201, 107, 0.65); }
+    .gift-box.opened { outline: 2px solid rgba(244, 201, 107, 0.72); }
     .gift-label {
       position: relative; z-index: 2;
       display: inline-block;
       background: #fdf3dc; color: #361d12;
-      padding: 4px 7px; border-radius: 6px;
-      font-family: 'Caveat', cursive; font-size: 0.98rem; font-weight: 700;
+      padding: 4px 8px; border-radius: 6px;
+      font-family: 'Caveat', cursive; font-size: 1rem; font-weight: 700;
       line-height: 1.05;
       box-shadow: 0 2px 6px rgba(0,0,0,0.25);
     }
@@ -146,85 +149,113 @@
       gap: 12px; font-size: 0.85rem; color: var(--muted);
     }
     .pill {
-      background: rgba(31, 20, 51, 0.88);
+      background: rgba(31, 20, 51, 0.9);
       color: var(--text);
-      border: 1px solid rgba(244, 201, 107, 0.35);
-      padding: 6px 13px; border-radius: 999px; cursor: pointer;
-      font-size: 0.82rem;
+      border: 1px solid rgba(244, 201, 107, 0.42);
+      padding: 7px 14px; border-radius: 999px; cursor: pointer;
+      font-size: 0.83rem; font-weight: 600;
     }
     .pill:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .modal {
       position: fixed; inset: 0; z-index: 30;
-      background: rgba(7, 4, 14, 0.82); backdrop-filter: blur(5px);
+      background: rgba(7, 4, 14, 0.84); backdrop-filter: blur(6px);
       display: none; place-items: center; padding: 18px;
     }
     .modal.open { display: grid; }
     .collage-card {
       position: relative;
-      width: min(740px, 95vw); max-height: 86vh; overflow: auto;
+      width: min(760px, 95vw); max-height: 86vh; overflow: auto;
       background:
-        linear-gradient(rgba(239, 224, 195, 0.84), rgba(239, 224, 195, 0.88)),
+        linear-gradient(rgba(239, 224, 195, 0.82), rgba(239, 224, 195, 0.88)),
         url('textura-papel.jpg') center/cover no-repeat,
         var(--paper);
       color: var(--ink);
-      border-radius: 16px;
-      padding: 32px 28px 28px;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
-      border: 2px solid rgba(110, 72, 38, 0.35);
+      border-radius: 18px;
+      padding: 36px 32px 30px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(122, 76, 38, 0.25);
+      border: 2px solid rgba(110, 72, 38, 0.38);
+      animation: popIn 0.26s cubic-bezier(.2,.9,.3,1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .tape {
       position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg);
-      width: 118px; height: 26px;
-      background: rgba(214, 179, 114, 0.75);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      width: 128px; height: 27px;
+      background: rgba(214, 179, 114, 0.82);
+      box-shadow: 0 2px 7px rgba(0,0,0,0.2);
+    }
+    .corner-holly {
+      position: absolute; top: 14px; left: 20px;
+      font-size: 1.25rem; opacity: 0.9;
     }
     .stamp {
-      position: absolute; top: 18px; right: 68px;
+      position: absolute; top: 18px; right: 98px;
       border: 2px dashed #9e2a2b; color: #9e2a2b;
-      padding: 3px 8px; border-radius: 6px;
+      padding: 3px 9px; border-radius: 6px;
       font-size: 0.72rem; font-weight: 700; transform: rotate(9deg);
-      opacity: 0.85;
+      opacity: 0.88;
     }
     .close-btn {
       position: sticky; top: 0; float: right; z-index: 2;
       background: #2b1b12; color: #f6e7c8; border: none;
-      border-radius: 999px; padding: 6px 13px; cursor: pointer; font-weight: 600;
+      border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600;
+    }
+    .collage-card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.75rem; color: #4d1b18;
+      border-bottom: 1.5px dashed rgba(110, 72, 38, 0.35);
+      padding-bottom: 8px;
     }
     .letter-text {
-      font-family: 'Caveat', cursive; font-size: 1.5rem; line-height: 1.45;
-      margin-top: 12px;
+      font-family: 'Caveat', cursive; font-size: 1.56rem; line-height: 1.48;
+      margin-top: 14px;
+    }
+    .letter-text p + p { margin-top: 12px; }
+    .sign-off {
+      margin-top: 16px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic; font-size: 1.05rem; color: #6e2923;
+      text-align: right;
     }
     .polaroid {
-      background: #fff; padding: 12px 12px 30px; border-radius: 6px;
+      background: #fff; padding: 13px 13px 32px; border-radius: 6px;
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.25);
-      max-width: 380px; margin: 14px auto 4px; text-align: center;
+      max-width: 390px; margin: 16px auto 4px; text-align: center;
       transform: rotate(-1deg);
     }
-    .polaroid img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 4px; }
+    .polaroid img { width: 100%; max-height: 310px; object-fit: cover; border-radius: 4px; }
     .temp-placeholder {
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 8px; min-height: 165px; padding: 16px; border-radius: 8px;
+      gap: 6px; min-height: 170px; padding: 16px; border-radius: 8px;
       background: repeating-linear-gradient(
         -45deg,
         rgba(120, 78, 42, 0.08),
         rgba(120, 78, 42, 0.08) 12px,
-        rgba(244, 201, 107, 0.16) 12px,
-        rgba(244, 201, 107, 0.16) 24px
+        rgba(244, 201, 107, 0.18) 12px,
+        rgba(244, 201, 107, 0.18) 24px
       );
       border: 1.5px dashed rgba(92, 57, 29, 0.45);
       color: #4b311e; font-size: 0.9rem;
     }
     .gallery {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 12px; margin-top: 14px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+      gap: 12px; margin-top: 16px;
     }
     .gallery figure {
       background: #fff; padding: 6px; border-radius: 8px;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18); text-align: center; font-size: 0.82rem;
     }
-    .gallery img { width: 100%; height: 112px; object-fit: cover; border-radius: 5px; }
-    .gallery .temp-placeholder { min-height: 112px; font-size: 0.76rem; }
+    .gallery img { width: 100%; height: 114px; object-fit: cover; border-radius: 5px; }
+    .gallery .temp-placeholder { min-height: 114px; font-size: 0.76rem; }
+    .vinyl-bar {
+      margin-top: 18px; padding: 14px 16px; border-radius: 12px;
+      background: rgba(43, 27, 18, 0.08);
+      border: 1px solid rgba(110, 72, 38, 0.25);
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
@@ -241,8 +272,8 @@
         <svg class="tree-svg" viewBox="0 0 320 340" aria-hidden="true">
           <defs>
             <linearGradient id="pineGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#2f8f63" />
-              <stop offset="100%" stop-color="#144432" />
+              <stop offset="0%" stop-color="#359b6b" />
+              <stop offset="100%" stop-color="#123f2e" />
             </linearGradient>
           </defs>
           <rect x="138" y="278" width="44" height="44" rx="5" fill="#5c331c" />
@@ -250,15 +281,15 @@
           <polygon points="160,82 44,218 276,218" fill="url(#pineGrad)" />
           <polygon points="160,146 28,286 292,286" fill="url(#pineGrad)" />
           <polygon points="160,6 171,36 203,36 177,55 187,85 160,66 133,85 143,55 117,36 149,36" fill="#ffd966" />
-          <g fill="#ffdf7d">
-            <circle class="bulb" cx="132" cy="122" r="5" fill="#ff6b6b" />
-            <circle class="bulb" cx="192" cy="130" r="5" fill="#ffe066" />
-            <circle class="bulb" cx="110" cy="195" r="5" fill="#74c0fc" />
-            <circle class="bulb" cx="168" cy="182" r="5" fill="#ff8787" />
-            <circle class="bulb" cx="215" cy="204" r="5" fill="#ffd43b" />
-            <circle class="bulb" cx="92" cy="264" r="5" fill="#ffd43b" />
-            <circle class="bulb" cx="152" cy="252" r="5" fill="#ff6b6b" />
-            <circle class="bulb" cx="232" cy="266" r="5" fill="#69db7c" />
+          <g>
+            <circle class="bulb" cx="132" cy="122" r="5.2" fill="#ff6b6b" />
+            <circle class="bulb" cx="192" cy="130" r="5.2" fill="#ffe066" />
+            <circle class="bulb" cx="110" cy="195" r="5.2" fill="#74c0fc" />
+            <circle class="bulb" cx="168" cy="182" r="5.2" fill="#ff8787" />
+            <circle class="bulb" cx="215" cy="204" r="5.2" fill="#ffd43b" />
+            <circle class="bulb" cx="92" cy="264" r="5.2" fill="#ffd43b" />
+            <circle class="bulb" cx="152" cy="252" r="5.2" fill="#ff6b6b" />
+            <circle class="bulb" cx="232" cy="266" r="5.2" fill="#69db7c" />
           </g>
         </svg>
 
@@ -279,6 +310,7 @@
   <div class="modal" id="modal" role="dialog" aria-modal="true">
     <div class="collage-card">
       <div class="tape"></div>
+      <div class="corner-holly">🎄✨</div>
       <div class="stamp">NAV. 2026</div>
       <button class="close-btn" id="closeModal">Cerrar ✕</button>
       <div id="modalBody"></div>
@@ -289,24 +321,24 @@
   <audio id="dedAudio" src="dedicada.mp3" preload="none"></audio>
 
   <script>
-    // Nieve
+    // Nieve animada
     const canvas = document.getElementById('snowCanvas');
     const ctx = canvas.getContext('2d');
     let flakes = [];
     function resizeSnow() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      flakes = Array.from({ length: 75 }, () => ({
+      flakes = Array.from({ length: 85 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        r: 1.2 + Math.random() * 2.8,
-        v: 0.5 + Math.random() * 1.4,
-        drift: (Math.random() - 0.5) * 0.6
+        r: 1.2 + Math.random() * 2.9,
+        v: 0.5 + Math.random() * 1.35,
+        drift: (Math.random() - 0.5) * 0.65
       }));
     }
     function drawSnow() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = 'rgba(255, 250, 240, 0.82)';
+      ctx.fillStyle = 'rgba(255, 250, 240, 0.84)';
       for (const f of flakes) {
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
@@ -321,7 +353,7 @@
     resizeSnow();
     drawSnow();
 
-    // Imágenes con auto-extensión + placeholder temporal sin errores molestos
+    // Auto-detección de extensiones + placeholder temporal sin errores molestos
     const EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
     const MEDIA_FILES = {};
 
@@ -338,7 +370,7 @@
           if (i >= list.length) {
             const box = document.createElement('div');
             box.className = 'temp-placeholder';
-            box.innerHTML = `<span>🎄 Vista temporal</span><strong>${label}</strong><small>Sube tu archivo cuando lo tengas</small>`;
+            box.innerHTML = `<span>🎄 Vista temporal</span><strong>${label}</strong><small>Agrega el archivo cuando lo tengas</small>`;
             img.replaceWith(box);
             return;
           }
@@ -349,7 +381,7 @@
       });
     }
 
-    // Audio seguro
+    // Audio protegido con cambio automático entre fondo.mp3 y dedicada.mp3
     const bgAudio = document.getElementById('bgAudio');
     const dedAudio = document.getElementById('dedAudio');
     const toggleBgBtn = document.getElementById('toggleBgBtn');
@@ -380,20 +412,26 @@
       updateBgLabel();
     });
 
-    // Regalos
+    // 5 regalos + Carta a Santa
     const gifts = [
       {
         id: 'carta', num: 'Regalo #1', tag: 'Para Danelly de Gigi',
         a: '#9b2226', b: '#590d22',
         render: () => `
           <h2>Carta de Navidad</h2>
-          <p class="letter-text">
-            Primero que nada quiero agradecerte por todo lo lindo que hemos vivido juntos, esas sonrisas,
-            esos despertares a tu lado, cada juego y cada tontería que hacemos juntos. Mis días a tu lado
-            nunca serán aburridos. Te amo, princesa bonita; eres una parte esencial en mi corazón y deseo
-            que este año podamos construir algo lindo nuevo para que juntos hagamos realidad todos esos
-            sueños que hemos tenido. ¡Feliz Navidad, amor!
-          </p>
+          <div class="letter-text">
+            <p>
+              Primero que nada quiero agradecerte por todo lo lindo que hemos vivido juntos, esas sonrisas,
+              esos despertares a tu lado, cada juego y cada tontería que hacemos juntos. Mis días a tu lado
+              nunca serán aburridos.
+            </p>
+            <p>
+              Te amo, princesa bonita; eres una parte esencial en mi corazón y deseo que este año podamos
+              construir algo lindo nuevo para que juntos hagamos realidad todos esos sueños que hemos tenido.
+            </p>
+            <p>¡Feliz Navidad, amor!</p>
+          </div>
+          <div class="sign-off">Con todo mi cariño, Gigi ✦</div>
         `
       },
       {
@@ -403,9 +441,9 @@
           <h2>El dibujo</h2>
           <div class="polaroid">
             <img class="auto-img" data-base="foto1" data-label="foto1 (dibujo)" alt="Dibujo" />
-            <p class="letter-text" style="font-size:1.25rem;">
-              Perdóname si no lo terminé 🥺 — quería que igual estuviera aquí.
-            </p>
+            <div class="letter-text" style="font-size:1.3rem;">
+              Perdóname si no lo terminé 🥺 — quería que igual formara parte de estos regalos.
+            </div>
           </div>
         `
       },
@@ -416,9 +454,9 @@
           <h2>Nuestra foto</h2>
           <div class="polaroid">
             <img class="auto-img" data-base="foto2" data-label="foto2 (juntos)" alt="Foto juntos" />
-            <p class="letter-text" style="font-size:1.25rem;">
+            <div class="letter-text" style="font-size:1.3rem;">
               Esta foto es temporal, pero espero que en un futuro podamos hacerla juntos. Te amo.
-            </p>
+            </div>
           </div>
         `
       },
@@ -427,12 +465,16 @@
         a: '#7b2cbf', b: '#3c096c',
         render: () => `
           <h2>Canción dedicada</h2>
-          <p class="letter-text">
-            Te dedico esta canción porque no dejaré de luchar, porque sé que podemos funcionar.
-          </p>
-          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <div class="letter-text">
+            <p>
+              Te dedico esta canción porque no dejaré de luchar, porque sé que podemos funcionar.
+              Al darle play se pausa la música de fondo para que escuches este momento solo nuestro.
+            </p>
+          </div>
+          <div class="vinyl-bar">
             <button class="pill" id="playDedBtn" ${dedAvailable ? '' : 'disabled'}>▶ Reproducir dedicada</button>
             <button class="pill" id="pauseDedBtn">⏸ Pausar</button>
+            <span style="font-size:0.86rem; color:#5b3a24;">Archivo: <code>dedicada.mp3</code></span>
           </div>
         `
       },
@@ -446,7 +488,13 @@
               <figcaption>Recuerdo ${i + 1}</figcaption>
             </figure>
           `).join('');
-          return `<h2>Nuestros 10 recuerdos</h2><div class="gallery">${cards}</div>`;
+          return `
+            <h2>Nuestros 10 recuerdos</h2>
+            <p class="letter-text" style="font-size:1.25rem; margin-top:8px;">
+              Pequeñas postales de lo que ya vivimos y de todo lo que aún nos falta por guardar.
+            </p>
+            <div class="gallery">${cards}</div>
+          `;
         }
       }
     ];
@@ -511,10 +559,13 @@
       if (santaBtn.disabled) return;
       openModal(`
         <h2>Querido Santa</h2>
-        <p class="letter-text">
-          Querido Santa, pido de corazón que este año esté lleno de buenos momentos,
-          que nuestros sueños se puedan cumplir y que podamos estar juntos una vez más.
-        </p>
+        <div class="letter-text">
+          <p>
+            Querido Santa, pido de corazón que este año esté lleno de buenos momentos, que nuestros
+            sueños se puedan cumplir y que podamos estar juntos una vez más.
+          </p>
+        </div>
+        <div class="sign-off">Con fe y cariño, Gigi ✦</div>
       `);
     });
 
