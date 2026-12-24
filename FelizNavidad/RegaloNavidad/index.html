@@ -91,7 +91,7 @@
       position: relative; width: min(720px, 94vw); max-height: 84vh; overflow: auto;
       background: #f3e6cf; color: #2b1d12; border-radius: 16px; padding: 28px;
       box-shadow: 0 24px 60px rgba(0,0,0,0.6);
-      /* Si pones textura-papel.jpg en la carpeta, descomenta la línea siguiente */
+      /* Si guardas textura-papel.jpg en la carpeta, descomenta la línea siguiente */
       /* background-image: linear-gradient(rgba(243,230,207,0.82), rgba(243,230,207,0.82)), url('textura-papel.jpg'); */
       background-size: cover;
     }
@@ -115,6 +115,11 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.18); text-align: center; font-size: 0.8rem;
     }
     .gallery img { width: 100%; height: 120px; object-fit: cover; border-radius: 5px; }
+    .missing-img {
+      display: grid; place-items: center; min-height: 120px;
+      background: rgba(43, 29, 18, 0.08); border: 1px dashed rgba(43, 29, 18, 0.35);
+      border-radius: 6px; padding: 10px; font-size: 0.82rem; color: #5b4330;
+    }
   </style>
 </head>
 <body>
@@ -166,6 +171,45 @@
     let bgWasPlayingBeforeDed = false;
     const opened = new Set();
 
+    // Opcional: si quieres evitar 404 en consola, pon aquí el archivo exacto de cada imagen.
+    // Si lo dejas vacío, probará automáticamente png, jpg, jpeg y webp.
+    const MEDIA_FILES = {
+      // foto1: 'foto1.png',
+      // foto2: 'foto2.jpg',
+      // recuerdo1: 'recuerdo1.webp',
+    };
+    const EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'];
+
+    function loadLocalImage(imgEl, baseName, fallbackText = 'Imagen no encontrada') {
+      const explicit = MEDIA_FILES[baseName];
+      const candidates = explicit
+        ? [explicit, ...EXTENSIONS.map(ext => `${baseName}.${ext}`).filter(f => f !== explicit)]
+        : EXTENSIONS.map(ext => `${baseName}.${ext}`);
+
+      let idx = 0;
+
+      function tryNext() {
+        if (idx >= candidates.length) {
+          const box = document.createElement('div');
+          box.className = 'missing-img';
+          box.textContent = fallbackText;
+          imgEl.replaceWith(box);
+          return;
+        }
+        imgEl.src = candidates[idx++];
+      }
+
+      imgEl.onerror = tryNext;
+      tryNext();
+    }
+
+    function hydrateImages(container) {
+      container.querySelectorAll('img.auto-img').forEach(img => {
+        const base = img.dataset.base;
+        loadLocalImage(img, base, `Falta ${base}`);
+      });
+    }
+
     const gifts = [
       {
         id: 'carta',
@@ -189,7 +233,7 @@
         render: () => `
           <h2>El dibujo</h2>
           <div class="polaroid">
-            <img src="foto1.png" alt="Dibujo para Danelly" onerror="this.replaceWith('Pon foto1.png en la carpeta')" />
+            <img class="auto-img" data-base="foto1" alt="Dibujo para Danelly" />
             <p style="margin-top:8px;">Perdóname si no lo terminé 🥺 — quería que igual estuviera aquí.</p>
           </div>
         `
@@ -201,7 +245,7 @@
         render: () => `
           <h2>Nuestra foto</h2>
           <div class="polaroid">
-            <img src="foto2.png" alt="Foto juntos" onerror="this.replaceWith('Pon foto2.png en la carpeta')" />
+            <img class="auto-img" data-base="foto2" alt="Foto juntos" />
             <p style="margin-top:8px;">Esta foto es temporal, pero espero que en un futuro podamos hacerla juntos. Te amo.</p>
           </div>
         `
@@ -226,13 +270,12 @@
         tag: 'Para Danelly de Gigi',
         title: 'Recuerdos',
         render: () => {
-          const items = Array.from({ length: 10 }, (_, i) => i + 1)
-            .map(n => `
-              <figure>
-                <img src="recuerdo${n}.png" alt="Recuerdo ${n}" onerror="this.style.opacity='0.35'" />
-                <figcaption>Recuerdo ${n}</figcaption>
-              </figure>
-            `).join('');
+          const items = Array.from({ length: 10 }, (_, i) => `
+            <figure>
+              <img class="auto-img" data-base="recuerdo${i + 1}" alt="Recuerdo ${i + 1}" />
+              <figcaption>Recuerdo ${i + 1}</figcaption>
+            </figure>
+          `).join('');
           return `<h2>10 Recuerdos</h2><div class="gallery">${items}</div>`;
         }
       }
@@ -248,6 +291,7 @@
 
     function openModal(html, onAfterOpen) {
       modalBody.innerHTML = html;
+      hydrateImages(modalBody);
       modal.classList.add('open');
       if (onAfterOpen) onAfterOpen();
     }
